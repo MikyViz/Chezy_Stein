@@ -1,0 +1,38 @@
+📥 СКАЧАЙТЕ ШРИФТЫ / DOWNLOAD FONTS
+
+Скачайте следующие шрифты и поместите их в эту папку:
+
+1. Noto Sans Hebrew (Regular)
+   URL: https://fonts.google.com/noto/specimen/Noto+Sans+Hebrew
+   Файл: NotoSansHebrew-Regular.ttf
+   
+   Прямая ссылка: https://github.com/notofonts/hebrew/raw/main/fonts/NotoSansHebrew/hinted/ttf/NotoSansHebrew-Regular.ttf
+
+2. Noto Sans Thai (Regular)
+   URL: https://fonts.google.com/noto/specimen/Noto+Sans+Thai
+   Файл: NotoSansThai-Regular.ttf
+   
+   Прямая ссылка: https://github.com/notofonts/thai/raw/main/fonts/NotoSansThai/hinted/ttf/NotoSansThai-Regular.ttf
+
+3. Noto Sans (Regular) - Latin
+   URL: https://fonts.google.com/noto/specimen/Noto+Sans
+   Файл: NotoSans-Regular.ttf
+   
+   Прямая ссылка: https://github.com/notofonts/latin-greek-cyrillic/raw/main/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+БЫСТРАЯ УСТАНОВКА (PowerShell):
+
+Скопируйте и выполните эту команду в PowerShell:
+
+Invoke-WebRequest -Uri "https://github.com/notofonts/hebrew/raw/main/fonts/NotoSansHebrew/hinted/ttf/NotoSansHebrew-Regular.ttf" -OutFile "NotoSansHebrew-Regular.ttf"; Invoke-WebRequest -Uri "https://github.com/notofonts/thai/raw/main/fonts/NotoSansThai/hinted/ttf/NotoSansThai-Regular.ttf" -OutFile "NotoSansThai-Regular.ttf"; Invoke-WebRequest -Uri "https://github.com/notofonts/latin-greek-cyrillic/raw/main/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf" -OutFile "NotoSans-Regular.ttf"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+После скачивания в этой папке должны быть:
+✅ NotoSansHebrew-Regular.ttf
+✅ NotoSansThai-Regular.ttf  
+✅ NotoSans-Regular.ttf
+
+Проверка: должно быть 3 файла .ttf

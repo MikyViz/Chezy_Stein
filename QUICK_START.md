@@ -12,15 +12,18 @@
 
 ## 📝 ЧТО НУЖНО СДЕЛАТЬ ПРЯМО СЕЙЧАС
 
+> 📘 **Подробная инструкция по 360Dialog:** [360DIALOG_SETUP.md](360DIALOG_SETUP.md)
+
+> 🆓 **Бесплатная альтернатива OpenAI:** [GROQ_SETUP.md](GROQ_SETUP.md) ← Groq — бесплатный AI!
+
 ### 1. Настройте `.env` файл
 
 Отредактируйте файл `.env` и заполните свои данные:
 
 ```env
-# WhatsApp API (получить на developers.facebook.com)
-WHATSAPP_TOKEN=EAAxxxxxxxxxxxxx
-WHATSAPP_PHONE_NUMBER_ID=123456789012345
-WHATSAPP_VERIFY_TOKEN=my_custom_verify_token_123
+# 360Dialog API (получить на hub.360dialog.com)
+D360_API_KEY=your_360dialog_api_key_here
+D360_WEBHOOK_SECRET=my_custom_secret_123
 
 # OpenAI API (получить на platform.openai.com)
 OPENAI_API_KEY=sk-proj-xxxxxxxxxxxxxxxxxx
@@ -31,6 +34,44 @@ PRINTER_NAME=HP LaserJet Pro M404n
 # Порт сервера
 PORT=3000
 ```
+
+**Как получить 360Dialog API ключ:**
+
+1. Регистрация: https://hub.360dialog.com/
+2. Подключите WhatsApp номер (быстрее чем Meta!)
+3. API Keys → Create New Key
+4. Скопируйте ключ в `D360_API_KEY`
+5. `D360_WEBHOOK_SECRET` — любая секретная строка
+
+**Как узнать имя принтера:**
+```powershell
+Get-Printer | Select-Object Name
+```
+
+**AI Provider (выберите один):**
+
+**Вариант A: Groq — БЕСПЛАТНО! (рекомендуем для начала)**
+1. Регистрация: https://console.groq.com/ (без кредитной карты!)
+2. API Keys → Create API Key
+3. Скопируйте в `GROQ_API_KEY`
+4. В `server.js` используйте:
+   ```javascript
+   const { transcribeAudio } = require('./transcribe-groq');
+   const { translateText } = require('./translate-groq');
+   ```
+
+**Вариант B: OpenAI — платный (нужна карта)**
+1. Регистрация: https://platform.openai.com/
+2. Добавьте кредитную карту
+3. API Keys → Create Key
+4. Скопируйте в `OPENAI_API_KEY`
+5. В `server.js` используйте:
+   ```javascript
+   const { transcribeAudio } = require('./transcribe');
+   const { translateText } = require('./translate');
+   ```
+
+**💡 Рекомендация:** Начните с **Groq (бесплатно)**, потом перейдёте на OpenAI если нужно.
 
 **Как узнать имя принтера:**
 ```powershell
@@ -50,12 +91,12 @@ npm start
 ngrok http 3000
 ```
 
-#### C. В WhatsApp Business API Dashboard:
-1. Перейдите в Configuration → Webhooks
+#### C. В 360Dialog Hub:
+1. Перейдите в Webhooks → Configure
 2. Callback URL: `https://your-ngrok-url.ngrok.io/webhook`
-3. Verify Token: (то что вы указали в `WHATSAPP_VERIFY_TOKEN`)
+3. Verify Token: (то что вы указали в `D360_WEBHOOK_SECRET`)
 4. Нажмите "Verify and Save"
-5. Подпишитесь на событие: `messages`
+5. Активируйте webhook
 
 ### 3. Протестируйте систему
 
@@ -123,8 +164,9 @@ Get-Printer | Where-Object {$_.Name -eq "ваше_имя_принтера"}
 
 ### Webhook не работает
 → Проверьте ngrok запущен
-→ Проверьте URL в WhatsApp Dashboard
-→ Проверьте `WHATSAPP_VERIFY_TOKEN` совпадает
+→ Проверьте URL в 360Dialog Hub
+→ Проверьте `D360_WEBHOOK_SECRET` совпадает
+→ Смотрите логи: 360Dialog Hub → Webhooks → Logs
 
 ### OpenAI ошибка
 → Проверьте баланс на platform.openai.com

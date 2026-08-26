@@ -12,7 +12,7 @@ app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
 
-// Webhook verification (GET)
+// Webhook verification (GET) - 360Dialog
 app.get('/webhook', (req, res) => {
   console.log('📞 Webhook verification request received');
   
@@ -20,7 +20,8 @@ app.get('/webhook', (req, res) => {
   const token = req.query['hub.verify_token'];
   const challenge = req.query['hub.challenge'];
 
-  if (mode === 'subscribe' && token === process.env.WHATSAPP_VERIFY_TOKEN) {
+  // 360Dialog uses the same verification mechanism as Meta
+  if (mode === 'subscribe' && token === process.env.D360_WEBHOOK_SECRET) {
     console.log('✅ Webhook verified successfully');
     res.status(200).send(challenge);
   } else {

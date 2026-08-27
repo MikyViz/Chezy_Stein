@@ -1,30 +1,32 @@
 const OpenAI = require('openai');
 
 /**
- * Translates Hebrew text to Thai and English using GPT-4o-mini
+ * Translates Hebrew text to Thai and English using Groq (Llama 3.3 70B)
  * @param {string} hebrewText - Hebrew text to translate
  * @returns {Promise<{thai: string, english: string}>} - Translations
  */
 async function translateText(hebrewText) {
   try {
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = process.env.GROQ_API_KEY;
     
     if (!apiKey) {
-      throw new Error('OPENAI_API_KEY not configured in .env');
+      throw new Error('GROQ_API_KEY not configured in .env');
     }
 
     if (!hebrewText || hebrewText.trim() === '') {
       throw new Error('Hebrew text is empty');
     }
 
+    // Groq exposes an OpenAI-compatible API, so we reuse the openai SDK with a custom base URL
     const openai = new OpenAI({
-      apiKey: apiKey
+      apiKey: apiKey,
+      baseURL: 'https://api.groq.com/openai/v1'
     });
 
-    console.log(`  🌐 Sending text to GPT-4o-mini for translation...`);
+    console.log(`  🌐 Sending text to Groq (GPT-OSS 120B) for translation...`);
     
     const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'openai/gpt-oss-120b',
       messages: [
         {
           role: 'system',
@@ -57,8 +59,8 @@ async function translateText(hebrewText) {
 
   } catch (error) {
     if (error.response) {
-      console.error('  ❌ OpenAI API error:', error.response.status, error.response.data);
-      throw new Error(`OpenAI GPT API error: ${error.response.status}`);
+      console.error('  ❌ Groq API error:', error.response.status, error.response.data);
+      throw new Error(`Groq API error: ${error.response.status}`);
     } else if (error instanceof SyntaxError) {
       console.error('  ❌ Failed to parse JSON response from GPT');
       throw new Error('Invalid JSON response from translation API');

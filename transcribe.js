@@ -4,23 +4,23 @@ const fs = require('fs');
 const path = require('path');
 
 /**
- * Transcribes audio file to Hebrew text using OpenAI Whisper
+ * Transcribes audio file to Hebrew text using Groq's Whisper endpoint
  * @param {string} audioPath - Path to audio file
  * @returns {Promise<string>} - Transcribed Hebrew text
  */
 async function transcribeAudio(audioPath) {
   try {
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = process.env.GROQ_API_KEY;
     
     if (!apiKey) {
-      throw new Error('OPENAI_API_KEY not configured in .env');
+      throw new Error('GROQ_API_KEY not configured in .env');
     }
 
     if (!fs.existsSync(audioPath)) {
       throw new Error(`Audio file not found: ${audioPath}`);
     }
 
-    console.log(`  🎤 Sending audio to Whisper API...`);
+    console.log(`  🎤 Sending audio to Groq Whisper API...`);
 
     // The openai SDK's fetch-based upload (both node-fetch and native undici
     // fetch) reliably hits ECONNRESET / duplex errors on this machine during
@@ -28,12 +28,12 @@ async function transcribeAudio(audioPath) {
     // which doesn't have that problem, so we call the REST endpoint directly.
     const form = new FormData();
     form.append('file', fs.createReadStream(audioPath), path.basename(audioPath));
-    form.append('model', 'whisper-1');
+    form.append('model', 'whisper-large-v3');
     form.append('language', 'he'); // Hebrew
     form.append('response_format', 'text');
 
     const response = await axios.post(
-      'https://api.openai.com/v1/audio/transcriptions',
+      'https://api.groq.com/openai/v1/audio/transcriptions',
       form,
       {
         headers: {
@@ -58,8 +58,8 @@ async function transcribeAudio(audioPath) {
 
   } catch (error) {
     if (error.response) {
-      console.error('  ❌ OpenAI API error:', error.response.status, error.response.data);
-      throw new Error(`OpenAI Whisper API error: ${error.response.status}`);
+      console.error('  ❌ Groq API error:', error.response.status, error.response.data);
+      throw new Error(`Groq Whisper API error: ${error.response.status}`);
     } else if (error.code === 'ENOENT') {
       console.error('  ❌ Audio file not found:', audioPath);
       throw new Error(`Audio file not found: ${audioPath}`);

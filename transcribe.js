@@ -1,5 +1,7 @@
-const OpenAI = require('openai');
+const axios = require('axios');
+const FormData = require('form-data');
 const fs = require('fs');
+const path = require('path');
 
 /**
  * Transcribes audio file to Hebrew text using OpenAI Whisper
@@ -18,20 +20,33 @@ async function transcribeAudio(audioPath) {
       throw new Error(`Audio file not found: ${audioPath}`);
     }
 
-    const openai = new OpenAI({
-      apiKey: apiKey
-    });
-
     console.log(`  🎤 Sending audio to Whisper API...`);
-    
-    const transcription = await openai.audio.transcriptions.create({
-      file: fs.createReadStream(audioPath),
-      model: 'whisper-1',
-      language: 'he', // Hebrew
-      response_format: 'text'
-    });
 
-    const hebrewText = transcription.trim();
+    // The openai SDK's fetch-based upload (both node-fetch and native undici
+    // fetch) reliably hits ECONNRESET / duplex errors on this machine during
+    // large multipart uploads. axios uses Node's plain http/https module,
+    // which doesn't have that problem, so we call the REST endpoint directly.
+    const form = new FormData();
+    form.append('file', fs.createReadStream(audioPath), path.basename(audioPath));
+    form.append('model', 'whisper-1');
+    form.append('language', 'he'); // Hebrew
+    form.append('response_format', 'text');
+
+    const response = await axios.post(
+      'https://api.openai.com/v1/audio/transcriptions',
+      form,
+      {
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          ...form.getHeaders()
+        },
+        maxBodyLength: Infinity,
+        maxContentLength: Infinity,
+        timeout: 60 * 1000
+      }
+    );
+
+    const hebrewText = String(response.data).trim();
     
     if (!hebrewText) {
       throw new Error('Transcription returned empty text');
@@ -49,7 +64,7 @@ async function transcribeAudio(audioPath) {
       console.error('  ❌ Audio file not found:', audioPath);
       throw new Error(`Audio file not found: ${audioPath}`);
     } else {
-      console.error('  ❌ Transcription error:', error.message);
+      console.error('  ❌ Transcription error:', error.message, error.cause || '');
       throw error;
     }
   }

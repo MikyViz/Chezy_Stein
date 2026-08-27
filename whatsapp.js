@@ -15,10 +15,10 @@ async function downloadWhatsAppAudio(mediaId) {
       throw new Error('D360_API_KEY not configured in .env');
     }
 
-    // Step 1: Get media URL from 360Dialog API
+    // Step 1: Get media URL from 360Dialog Cloud API (v2)
     console.log(`  🔗 Fetching media URL for ID: ${mediaId}`);
     const mediaUrlResponse = await axios.get(
-      `https://waba.360dialog.io/v1/media/${mediaId}`,
+      `https://waba-v2.360dialog.io/${mediaId}`,
       {
         headers: {
           'D360-API-KEY': apiKey
@@ -26,12 +26,15 @@ async function downloadWhatsAppAudio(mediaId) {
       }
     );
 
-    const mediaUrl = mediaUrlResponse.data.url;
+    // The returned URL points at Facebook's CDN (lookaside.fbsbx.com);
+    // it must be downloaded through 360dialog's proxy host instead.
+    const facebookUrl = new URL(mediaUrlResponse.data.url);
+    const downloadUrl = `https://waba-v2.360dialog.io${facebookUrl.pathname}${facebookUrl.search}`;
     console.log(`  ✅ Media URL retrieved`);
 
     // Step 2: Download the actual audio file
     console.log(`  📥 Downloading audio file...`);
-    const audioResponse = await axios.get(mediaUrl, {
+    const audioResponse = await axios.get(downloadUrl, {
       headers: {
         'D360-API-KEY': apiKey
       },

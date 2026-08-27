@@ -1,5 +1,8 @@
-# WhatsApp Transcription Server + Ngrok Launcher
+﻿# WhatsApp Transcription Server + Ngrok Launcher
 # Автоматический запуск сервера и ngrok туннеля
+
+# Если ngrok не в PATH, укажите сюда полный путь к ngrok.exe
+$NgrokFallbackPath = "C:\ngrok-v3-stable-windows-amd64\ngrok.exe"
 
 Write-Host "🚀 Starting WhatsApp Transcription Server..." -ForegroundColor Cyan
 Write-Host ""
@@ -26,18 +29,23 @@ try {
     exit 1
 }
 
-# Проверка ngrok
-try {
-    $ngrokVersion = ngrok version 2>$null
-    Write-Host "✅ Ngrok: $ngrokVersion" -ForegroundColor Green
-} catch {
-    Write-Host "❌ Ошибка: Ngrok не установлен!" -ForegroundColor Red
-    Write-Host "   Установите: winget install ngrok.ngrok" -ForegroundColor Yellow
-    Write-Host "   Затем настройте: ngrok config add-authtoken YOUR_TOKEN" -ForegroundColor Yellow
-    Write-Host ""
-    pause
-    exit 1
+# Проверка ngrok (в PATH либо по фолбэк-пути)
+$NgrokExe = "ngrok"
+if (-not (Get-Command ngrok -ErrorAction SilentlyContinue)) {
+    if (Test-Path $NgrokFallbackPath) {
+        $NgrokExe = $NgrokFallbackPath
+    } else {
+        Write-Host "❌ Ошибка: Ngrok не найден ни в PATH, ни по пути $NgrokFallbackPath!" -ForegroundColor Red
+        Write-Host "   Установите: winget install ngrok.ngrok" -ForegroundColor Yellow
+        Write-Host "   Либо укажите правильный путь в переменной `$NgrokFallbackPath в начале этого скрипта" -ForegroundColor Yellow
+        Write-Host "   Затем настройте: ngrok config add-authtoken YOUR_TOKEN" -ForegroundColor Yellow
+        Write-Host ""
+        pause
+        exit 1
+    }
 }
+$ngrokVersion = & $NgrokExe version 2>$null
+Write-Host "✅ Ngrok: $ngrokVersion ($NgrokExe)" -ForegroundColor Green
 
 # Проверка зависимостей
 if (-not (Test-Path "node_modules")) {
@@ -66,7 +74,7 @@ Start-Sleep -Seconds 3
 
 # Запускаем ngrok в новом окне
 Write-Host "🌐 Запускаем ngrok туннель..." -ForegroundColor Green
-$ngrokJob = Start-Process powershell -ArgumentList "-NoExit", "-Command", "ngrok http 3000" -PassThru -WindowStyle Normal
+$ngrokJob = Start-Process powershell -ArgumentList "-NoExit", "-Command", "& '$NgrokExe' http 3000" -PassThru -WindowStyle Normal
 
 # Ждем пока ngrok запустится
 Write-Host "⏳ Ждем запуска ngrok (5 секунд)..." -ForegroundColor Yellow

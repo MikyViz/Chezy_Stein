@@ -1,4 +1,4 @@
-# Issue Tracker: https://github.com/ScoopInstaller/Install/issues
+﻿# Issue Tracker: https://github.com/ScoopInstaller/Install/issues
 # Unlicense License:
 #
 # This is free and unencumbered software released into the public domain.

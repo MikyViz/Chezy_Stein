@@ -1,20 +1,28 @@
-# Quick Ngrok Launcher
+﻿# Quick Ngrok Launcher
 # Быстрый запуск ngrok туннеля на порт 3000
+
+# Если ngrok не в PATH, укажите сюда полный путь к ngrok.exe
+$NgrokFallbackPath = "C:\ngrok-v3-stable-windows-amd64\ngrok.exe"
 
 Write-Host "🌐 Запуск Ngrok туннеля на порт 3000..." -ForegroundColor Cyan
 Write-Host ""
 
-# Проверка ngrok
-try {
-    $ngrokVersion = ngrok version 2>$null
-    Write-Host "✅ Ngrok: $ngrokVersion" -ForegroundColor Green
-} catch {
-    Write-Host "❌ Ошибка: Ngrok не установлен!" -ForegroundColor Red
-    Write-Host "   Установите: winget install ngrok.ngrok" -ForegroundColor Yellow
-    Write-Host "   См. NGROK_SETUP.md для инструкций" -ForegroundColor Yellow
-    pause
-    exit 1
+# Проверка ngrok (в PATH либо по фолбэк-пути)
+$NgrokExe = "ngrok"
+if (-not (Get-Command ngrok -ErrorAction SilentlyContinue)) {
+    if (Test-Path $NgrokFallbackPath) {
+        $NgrokExe = $NgrokFallbackPath
+    } else {
+        Write-Host "❌ Ошибка: Ngrok не найден ни в PATH, ни по пути $NgrokFallbackPath!" -ForegroundColor Red
+        Write-Host "   Установите: winget install ngrok.ngrok" -ForegroundColor Yellow
+        Write-Host "   Либо укажите правильный путь в переменной `$NgrokFallbackPath в начале этого скрипта" -ForegroundColor Yellow
+        Write-Host "   См. NGROK_SETUP.md для инструкций" -ForegroundColor Yellow
+        pause
+        exit 1
+    }
 }
+$ngrokVersion = & $NgrokExe version 2>$null
+Write-Host "✅ Ngrok: $ngrokVersion ($NgrokExe)" -ForegroundColor Green
 
 Write-Host ""
 Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Green
@@ -31,4 +39,4 @@ Write-Host "Для остановки нажмите Ctrl+C" -ForegroundColor Gr
 Write-Host ""
 
 # Запускаем ngrok
-ngrok http 3000
+& $NgrokExe http 3000

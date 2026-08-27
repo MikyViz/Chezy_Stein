@@ -1,4 +1,4 @@
-# Download Fonts Script
+﻿# Download Fonts Script
 # Run this script to automatically download all required fonts
 
 Write-Host "📥 Downloading fonts for WhatsApp Transcription System..." -ForegroundColor Cyan

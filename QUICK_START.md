@@ -5,16 +5,47 @@
 - [x] Все файлы проекта созданы
 - [x] npm зависимости установлены
 - [x] Шрифты загружены (3/3)
+- [x] Ngrok установлен
+- [ ] Настроить ngrok authtoken
 - [ ] Настроить .env файл
-- [ ] Настроить WhatsApp webhook
+- [ ] Настроить 360Dialog webhook
 
 ---
 
-## 📝 ЧТО НУЖНО СДЕЛАТЬ ПРЯМО СЕЙЧАС
+## 🔥 САМЫЙ БЫСТРЫЙ СПОСОБ
 
-> 📘 **Подробная инструкция по 360Dialog:** [360DIALOG_SETUP.md](360DIALOG_SETUP.md)
+```powershell
+.\start-all.ps1
+```
 
-> 🆓 **Бесплатная альтернатива OpenAI:** [GROQ_SETUP.md](GROQ_SETUP.md) ← Groq — бесплатный AI!
+Этот скрипт автоматически:
+- ✅ Проверит все зависимости
+- ✅ Запустит сервер
+- ✅ Запустит ngrok
+- ✅ Покажет URL для webhook
+
+Затем просто:
+1. Скопируйте ngrok URL из терминала
+2. Добавьте `/webhook` в конец
+3. Вставьте в 360Dialog Hub
+4. Готово! 🎉
+
+---
+
+## 📝 ПОШАГОВАЯ НАСТРОЙКА
+
+### 0. Установите и настройте Ngrok (один раз)
+
+```powershell
+# Ngrok уже установлен! Теперь настройте authtoken:
+
+# 1. Зарегистрируйтесь на https://dashboard.ngrok.com/signup
+# 2. Получите токен: https://dashboard.ngrok.com/get-started/your-authtoken
+# 3. Добавьте токен:
+ngrok config add-authtoken YOUR_TOKEN_HERE
+```
+
+📚 **Подробная инструкция:** [NGROK_SETUP.md](NGROK_SETUP.md)
 
 ### 1. Настройте `.env` файл
 
@@ -78,25 +109,45 @@ Get-Printer | Select-Object Name
 Get-Printer | Select-Object Name
 ```
 
-### 2. Настройте WhatsApp Webhook
+### 2. Запустите систему
 
-#### A. Запустите сервер локально:
+**Автоматический запуск (рекомендуется):**
+```powershell
+.\start-all.ps1
+```
+
+**Или вручную в двух терминалах:**
+
+Терминал 1 - Сервер:
 ```bash
 npm start
 ```
 
-#### B. Создайте публичный URL с ngrok:
-```bash
-# Скачайте ngrok: https://ngrok.com/download
-ngrok http 3000
+Терминал 2 - Ngrok:
+```powershell
+.\start-ngrok.ps1
 ```
 
-#### C. В 360Dialog Hub:
-1. Перейдите в Webhooks → Configure
-2. Callback URL: `https://your-ngrok-url.ngrok.io/webhook`
-3. Verify Token: (то что вы указали в `D360_WEBHOOK_SECRET`)
-4. Нажмите "Verify and Save"
-5. Активируйте webhook
+### 3. Настройте Webhook в 360Dialog
+
+1. Посмотрите окно ngrok и найдите HTTPS URL
+   - Пример: `https://abc123def456.ngrok-free.app`
+
+2. Скопируйте URL и добавьте `/webhook` в конец
+   - Результат: `https://abc123def456.ngrok-free.app/webhook`
+
+3. Перейдите в 360Dialog Hub: https://hub.360dialog.com/
+
+4. **Webhooks** → **Configure**
+   - **Webhook URL**: вставьте URL с `/webhook`
+   - **Verify Token**: значение из `.env` (`D360_WEBHOOK_SECRET`)
+
+5. Нажмите **"Verify and Save"**
+
+6. **Активируйте** webhook переключателем
+
+⚠️ **ВАЖНО:** При каждом перезапуске ngrok меняет URL!  
+Не забудьте обновить Webhook URL в 360Dialog Hub.
 
 ### 3. Протестируйте систему
 

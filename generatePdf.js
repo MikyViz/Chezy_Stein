@@ -131,13 +131,17 @@ async function generatePdf(hebrewText, thaiText, englishText) {
            align: 'left'
          });
 
-      // Footer
+      // Footer (temporarily zero out bottom margin - it sits inside the margin
+      // area, which would otherwise make PDFKit auto-add a blank page for it)
+      const originalBottomMargin = doc.page.margins.bottom;
+      doc.page.margins.bottom = 0;
       doc.fontSize(8)
          .font('Latin')
          .text('Generated automatically by WhatsApp Voice Transcription System', 50, doc.page.height - 40, {
            align: 'center',
            width: doc.page.width - 100
          });
+      doc.page.margins.bottom = originalBottomMargin;
 
       // Finalize PDF
       doc.end();

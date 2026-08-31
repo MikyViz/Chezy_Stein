@@ -1,12 +1,18 @@
-const { exec } = require('child_process');
+const { execFile } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-function execAsync(command) {
+// Uses execFile (argv array) instead of exec (shell string) so cmd.exe never
+// re-parses the quoting - a quoted exe path fed through exec() can get its
+// arguments mangled by cmd.exe, which broke SumatraPDF's argument parsing.
+function execFileAsync(file, args) {
   return new Promise((resolve, reject) => {
-    exec(command, (error, stdout, stderr) => {
+    execFile(file, args, (error, stdout, stderr) => {
       if (error) {
-        reject(new Error((stderr && stderr.trim()) || error.message));
+        const details = [`exit code ${error.code}`, stderr && stderr.trim(), stdout && stdout.trim()]
+          .filter(Boolean)
+          .join(' | ');
+        reject(new Error(details || error.message));
       } else {
         resolve(stdout);
       }
@@ -53,7 +59,7 @@ async function resolveSumatraPath() {
   }
 
   try {
-    await execAsync('where SumatraPDF.exe');
+    await execFileAsync('where', ['SumatraPDF.exe']);
     cachedSumatraPath = 'SumatraPDF.exe';
   } catch {
     cachedSumatraPath = null;
@@ -62,13 +68,11 @@ async function resolveSumatraPath() {
 }
 
 async function printWithSumatra(sumatraPath, pdfPath, printerName, copies) {
-  const command = `"${sumatraPath}" -print-to "${printerName}" -print-settings "${copies}x,noscale" -silent "${pdfPath}"`;
-  await execAsync(command);
+  await execFileAsync(sumatraPath, ['-print-to', printerName, '-print-settings', `${copies}x,noscale`, '-silent', pdfPath]);
 }
 
 async function printWithLegacyCommand(pdfPath, printerName) {
-  const command = `print /d:"${printerName}" "${pdfPath}"`;
-  await execAsync(command);
+  await execFileAsync('print', [`/d:${printerName}`, pdfPath]);
 }
 
 /**
@@ -82,6 +86,11 @@ async function printPdf(pdfPath, copies = 1) {
 
   if (!printerName) {
     throw new Error('PRINTER_NAME not configured in .env');
+  }
+
+  // SumatraPDF exits 0 and prints nothing if the PDF path doesn't exist, which looks like a false success.
+  if (!fs.existsSync(pdfPath)) {
+    throw new Error(`PDF file not found: ${pdfPath}`);
   }
 
   console.log(`  🖨️ Printer: ${printerName}`);

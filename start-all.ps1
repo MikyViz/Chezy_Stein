@@ -74,7 +74,7 @@ Start-Sleep -Seconds 3
 
 # Запускаем ngrok в новом окне
 Write-Host "🌐 Запускаем ngrok туннель..." -ForegroundColor Green
-$ngrokJob = Start-Process powershell -ArgumentList "-NoExit", "-Command", "& '$NgrokExe' http 3000" -PassThru -WindowStyle Normal
+$ngrokJob = Start-Process powershell -ArgumentList "-NoExit", "-Command", "& '$NgrokExe' http 3000 --url=https://voicetoprint.ngrok.app" -PassThru -WindowStyle Normal
 
 # Ждем пока ngrok запустится
 Write-Host "⏳ Ждем запуска ngrok (5 секунд)..." -ForegroundColor Yellow
@@ -88,11 +88,11 @@ Write-Host ""
 
 Write-Host "📋 Что дальше:" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "1. Посмотрите окно NGROK и найдите HTTPS URL" -ForegroundColor White
-Write-Host "   Пример: https://abc123def456.ngrok-free.app" -ForegroundColor Gray
+Write-Host "1. Webhook URL зафиксирован:" -ForegroundColor White
+Write-Host "   https://voicetoprint.ngrok.app/webhook" -ForegroundColor Gray
 Write-Host ""
-Write-Host "2. Скопируйте этот URL и добавьте /webhook в конце" -ForegroundColor White
-Write-Host "   Пример: https://abc123def456.ngrok-free.app/webhook" -ForegroundColor Gray
+Write-Host "2. Он больше не меняется при перезапуске — прописывать" -ForegroundColor White
+Write-Host "   заново в 360Dialog нужно только один раз" -ForegroundColor Gray
 Write-Host ""
 Write-Host "3. Перейдите в 360Dialog Hub:" -ForegroundColor White
 Write-Host "   https://hub.360dialog.com/" -ForegroundColor Blue
@@ -110,14 +110,6 @@ Write-Host "Ngrok Web Interface:  " -NoNewline -ForegroundColor White
 Write-Host "http://localhost:4040" -ForegroundColor Blue
 Write-Host "360Dialog Hub:        " -NoNewline -ForegroundColor White
 Write-Host "https://hub.360dialog.com/" -ForegroundColor Blue
-Write-Host ""
-
-Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Yellow
-Write-Host "  ⚠️  ВАЖНО" -ForegroundColor Yellow
-Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Yellow
-Write-Host ""
-Write-Host "При каждом перезапуске ngrok МЕНЯЕТ URL!" -ForegroundColor Red
-Write-Host "Не забудьте обновить Webhook URL в 360Dialog Hub" -ForegroundColor Yellow
 Write-Host ""
 
 Write-Host "Чтобы остановить всё, закройте оба окна PowerShell" -ForegroundColor Gray

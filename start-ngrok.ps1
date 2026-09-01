@@ -29,14 +29,11 @@ Write-Host "━━━━━━━━━━━━━━━━━━━━━━�
 Write-Host "  🚀 Запускаем ngrok..." -ForegroundColor Green
 Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Green
 Write-Host ""
-Write-Host "💡 После запуска найдите HTTPS URL и скопируйте его" -ForegroundColor Yellow
-Write-Host "   Пример: https://abc123.ngrok-free.app" -ForegroundColor Gray
-Write-Host ""
-Write-Host "📋 Добавьте /webhook в конец и используйте в 360Dialog" -ForegroundColor Yellow
-Write-Host "   Пример: https://abc123.ngrok-free.app/webhook" -ForegroundColor Gray
+Write-Host "💡 Webhook URL зафиксирован:" -ForegroundColor Yellow
+Write-Host "   https://voicetoprint.ngrok.app/webhook" -ForegroundColor Gray
 Write-Host ""
 Write-Host "Для остановки нажмите Ctrl+C" -ForegroundColor Gray
 Write-Host ""
 
-# Запускаем ngrok
-& $NgrokExe http 3000
+# Запускаем ngrok с фиксированным доменом
+& $NgrokExe http 3000 --url=https://voicetoprint.ngrok.app

@@ -4,6 +4,18 @@
 # Если ngrok не в PATH, укажите сюда полный путь к ngrok.exe
 $NgrokFallbackPath = "C:\ngrok-v3-stable-windows-amd64\ngrok.exe"
 
+# Файлы логов и PID для фонового режима (без окон)
+$LogDir = Join-Path $PSScriptRoot "tmp"
+if (-not (Test-Path $LogDir)) {
+    New-Item -ItemType Directory -Path $LogDir | Out-Null
+}
+$ServerPidFile = Join-Path $LogDir "server.pid"
+$NgrokPidFile = Join-Path $LogDir "ngrok.pid"
+$ServerLog = Join-Path $LogDir "server.log"
+$ServerErrLog = Join-Path $LogDir "server.err.log"
+$NgrokLog = Join-Path $LogDir "ngrok.log"
+$NgrokErrLog = Join-Path $LogDir "ngrok.err.log"
+
 Write-Host "🚀 Starting WhatsApp Transcription Server..." -ForegroundColor Cyan
 Write-Host ""
 
@@ -60,21 +72,25 @@ if (-not (Test-Path "node_modules")) {
 
 Write-Host ""
 Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Cyan
-Write-Host "  Запуск сервера и ngrok туннеля..." -ForegroundColor Cyan
+Write-Host "  Запуск сервера и ngrok туннеля в фоне..." -ForegroundColor Cyan
 Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Cyan
 Write-Host ""
 
-# Запускаем Node.js сервер в фоне
+# Запускаем Node.js сервер скрыто, без окна — вывод пишется в лог-файл
 Write-Host "🟢 Запускаем Node.js сервер на порту 3000..." -ForegroundColor Green
-$serverJob = Start-Process powershell -ArgumentList "-NoExit", "-Command", "npm start" -PassThru -WindowStyle Normal
+$serverProcess = Start-Process -FilePath "node" -ArgumentList "server.js" -WindowStyle Hidden -PassThru `
+    -RedirectStandardOutput $ServerLog -RedirectStandardError $ServerErrLog
+$serverProcess.Id | Out-File -FilePath $ServerPidFile -Encoding ascii
 
 # Ждем пока сервер запустится
 Write-Host "⏳ Ждем запуска сервера (3 секунды)..." -ForegroundColor Yellow
 Start-Sleep -Seconds 3
 
-# Запускаем ngrok в новом окне
+# Запускаем ngrok скрыто, без окна — вывод пишется в лог-файл
 Write-Host "🌐 Запускаем ngrok туннель..." -ForegroundColor Green
-$ngrokJob = Start-Process powershell -ArgumentList "-NoExit", "-Command", "& '$NgrokExe' http 3000 --url=https://voicetoprint.ngrok.app" -PassThru -WindowStyle Normal
+$ngrokProcess = Start-Process -FilePath $NgrokExe -ArgumentList "http 3000 --url=https://voicetoprint.ngrok.app" -WindowStyle Hidden -PassThru `
+    -RedirectStandardOutput $NgrokLog -RedirectStandardError $NgrokErrLog
+$ngrokProcess.Id | Out-File -FilePath $NgrokPidFile -Encoding ascii
 
 # Ждем пока ngrok запустится
 Write-Host "⏳ Ждем запуска ngrok (5 секунд)..." -ForegroundColor Yellow
@@ -82,7 +98,7 @@ Start-Sleep -Seconds 5
 
 Write-Host ""
 Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Green
-Write-Host "  ✅ ВСЁ ЗАПУЩЕНО!" -ForegroundColor Green
+Write-Host "  ✅ ВСЁ ЗАПУЩЕНО В ФОНОВОМ РЕЖИМЕ (без окон)!" -ForegroundColor Green
 Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Green
 Write-Host ""
 
@@ -112,7 +128,8 @@ Write-Host "360Dialog Hub:        " -NoNewline -ForegroundColor White
 Write-Host "https://hub.360dialog.com/" -ForegroundColor Blue
 Write-Host ""
 
-Write-Host "Чтобы остановить всё, закройте оба окна PowerShell" -ForegroundColor Gray
+Write-Host "📄 Логи сервера: tmp\server.log (ошибки: tmp\server.err.log)" -ForegroundColor Gray
+Write-Host "📄 Логи ngrok:   tmp\ngrok.log (ошибки: tmp\ngrok.err.log)" -ForegroundColor Gray
 Write-Host ""
-Write-Host "Нажмите любую клавишу для выхода из этого окна..." -ForegroundColor Gray
-$null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
+Write-Host "🛑 Чтобы остановить всё, запустите STOP.bat" -ForegroundColor Gray
+Write-Host ""

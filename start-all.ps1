@@ -19,6 +19,31 @@ $NgrokErrLog = Join-Path $LogDir "ngrok.err.log"
 Write-Host "🚀 Starting WhatsApp Transcription Server..." -ForegroundColor Cyan
 Write-Host ""
 
+# Проверка, не запущено ли уже (по PID-файлам от предыдущего запуска)
+function Test-RunningFromPidFile {
+    param([string]$PidFile)
+    if (-not (Test-Path $PidFile)) { return $false }
+    $existingPid = Get-Content $PidFile -ErrorAction SilentlyContinue
+    if (-not $existingPid) { return $false }
+    return $null -ne (Get-Process -Id $existingPid -ErrorAction SilentlyContinue)
+}
+
+if (Test-RunningFromPidFile $ServerPidFile) {
+    Write-Host "❌ Сервер уже запущен (см. tmp\server.pid)!" -ForegroundColor Red
+    Write-Host "   Сначала остановите его через STOP.bat, затем запускайте заново" -ForegroundColor Yellow
+    Write-Host ""
+    pause
+    exit 1
+}
+
+if (Test-NetConnection -ComputerName "localhost" -Port 3000 -InformationLevel Quiet -WarningAction SilentlyContinue) {
+    Write-Host "❌ Порт 3000 уже занят другим процессом!" -ForegroundColor Red
+    Write-Host "   Освободите порт (например, через STOP.bat) и попробуйте снова" -ForegroundColor Yellow
+    Write-Host ""
+    pause
+    exit 1
+}
+
 # Проверка .env файла
 if (-not (Test-Path ".env")) {
     Write-Host "❌ Ошибка: .env файл не найден!" -ForegroundColor Red
@@ -78,18 +103,47 @@ Write-Host ""
 
 # Запускаем Node.js сервер скрыто, без окна — вывод пишется в лог-файл
 Write-Host "🟢 Запускаем Node.js сервер на порту 3000..." -ForegroundColor Green
-$serverProcess = Start-Process -FilePath "node" -ArgumentList "server.js" -WindowStyle Hidden -PassThru `
-    -RedirectStandardOutput $ServerLog -RedirectStandardError $ServerErrLog
+try {
+    $serverProcess = Start-Process -FilePath "node" -ArgumentList "server.js" -WindowStyle Hidden -PassThru `
+        -RedirectStandardOutput $ServerLog -RedirectStandardError $ServerErrLog -ErrorAction Stop
+} catch {
+    Write-Host "❌ Не удалось запустить Node.js сервер: $_" -ForegroundColor Red
+    pause
+    exit 1
+}
+if (-not $serverProcess) {
+    Write-Host "❌ Не удалось запустить Node.js сервер (процесс не создан)!" -ForegroundColor Red
+    pause
+    exit 1
+}
 $serverProcess.Id | Out-File -FilePath $ServerPidFile -Encoding ascii
 
 # Ждем пока сервер запустится
 Write-Host "⏳ Ждем запуска сервера (3 секунды)..." -ForegroundColor Yellow
 Start-Sleep -Seconds 3
 
+if (-not (Get-Process -Id $serverProcess.Id -ErrorAction SilentlyContinue)) {
+    Write-Host "❌ Сервер завершился сразу после запуска, см. tmp\server.err.log" -ForegroundColor Red
+    Remove-Item $ServerPidFile -Force -ErrorAction SilentlyContinue
+    pause
+    exit 1
+}
+
 # Запускаем ngrok скрыто, без окна — вывод пишется в лог-файл
 Write-Host "🌐 Запускаем ngrok туннель..." -ForegroundColor Green
-$ngrokProcess = Start-Process -FilePath $NgrokExe -ArgumentList "http 3000 --url=https://voicetoprint.ngrok.app" -WindowStyle Hidden -PassThru `
-    -RedirectStandardOutput $NgrokLog -RedirectStandardError $NgrokErrLog
+try {
+    $ngrokProcess = Start-Process -FilePath $NgrokExe -ArgumentList "http 3000 --url=https://voicetoprint.ngrok.app" -WindowStyle Hidden -PassThru `
+        -RedirectStandardOutput $NgrokLog -RedirectStandardError $NgrokErrLog -ErrorAction Stop
+} catch {
+    Write-Host "❌ Не удалось запустить ngrok: $_" -ForegroundColor Red
+    pause
+    exit 1
+}
+if (-not $ngrokProcess) {
+    Write-Host "❌ Не удалось запустить ngrok (процесс не создан)!" -ForegroundColor Red
+    pause
+    exit 1
+}
 $ngrokProcess.Id | Out-File -FilePath $NgrokPidFile -Encoding ascii
 
 # Ждем пока ngrok запустится

@@ -94,12 +94,13 @@ async function processVoiceMessage(message) {
     console.log('\n🌍 Step 3: Translating to Thai and English...');
     const translations = await translateText(hebrewText);
     console.log(`✅ Translation complete`);
+    console.log(`   Hebrew: "${translations.hebrew.substring(0, 50)}..."`);
     console.log(`   Thai: "${translations.thai.substring(0, 50)}..."`);
     console.log(`   English: "${translations.english.substring(0, 50)}..."`);
     
     // Step 4: Generate PDF
     console.log('\n📄 Step 4: Generating PDF...');
-    pdfPath = await generatePdf(hebrewText, translations.thai, translations.english);
+    pdfPath = await generatePdf(translations.hebrew, translations.thai, translations.english);
     console.log(`✅ PDF generated at: ${pdfPath}`);
     
     // Step 5: Print PDF
